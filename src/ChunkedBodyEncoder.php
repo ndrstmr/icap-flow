@@ -178,7 +178,7 @@ final class ChunkedBodyEncoder
      * Read the next block of a stream, or null once its end is confirmed.
      * Only a stream that reports its end ends the body: `false`, or an empty
      * read while the stream is not at its end, is a failure and not a
-     * shorter body (B08).
+     * shorter body.
      *
      * @param  resource|LocalFile $stream
      * @param  int<1, max>        $length bytes to ask for

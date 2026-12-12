@@ -39,7 +39,7 @@ use WeakReference;
 /**
  * In-process keep-alive pool of amphp sockets, with a limit on connections.
  *
- * **Limits (M04).** `maxConnectionsPerHost` is the most connections the pool has to one endpoint (host and port,
+ * **Limits.** `maxConnectionsPerHost` is the most connections the pool has to one endpoint (host and port,
  * whatever the TLS context), and `maxConnections` the most it has at all (default: the same number). Connections
  * being set up, in use and idle all count, and room is reserved before the connector is asked. A call that finds
  * no room fails with {@see IcapConnectionException} unless a queue is configured: `maxWaiters` calls may then wait,
@@ -49,7 +49,7 @@ use WeakReference;
  * Only an idle socket gives way for a new connection, never one in use. Without a pool (or with
  * {@see NullConnectionPool}) the application limits its own concurrency.
  *
- * **Ownership (M06).** The pool takes back only sockets it lent out, and for the bucket they were lent for: a socket
+ * **Ownership.** The pool takes back only sockets it lent out, and for the bucket they were lent for: a socket
  * it never lent out, and one given back for another endpoint or TLS context, is closed, never pooled. A socket that
  * is given back again while it is idle stays in the pool once and is handed out once; the second release changes
  * nothing. What the pool cannot tell is a second release of a socket that has been handed out again meanwhile from
@@ -59,7 +59,7 @@ use WeakReference;
  * sockets are closed, calls that wait fail, a connection that is still being set up is closed when it arrives, and
  * sockets in use stay with their holders and are closed when they are given back.
  *
- * **Idle sockets (M05).** Idle sockets are a LIFO stack per bucket (host, port and TLS context; most recently used
+ * **Idle sockets.** Idle sockets are a LIFO stack per bucket (host, port and TLS context; most recently used
  * first). Each records when it became idle on a monotonic clock. Every acquire ages out all of them, in every
  * bucket, and drops empty buckets; a timer (unreferenced, running only while something is idle, gone with
  * {@see close()} and with the pool) does so when nothing is acquired. The pool does not watch idle
@@ -818,10 +818,10 @@ final class AmpConnectionPool implements ConnectionPoolInterface
     /**
      * The pool's own identity for a TLS context: one number per context
      * object, handed out once and never again. An object hash would not do:
-     * it is recycled as soon as the context is collected, and connectTls()
+     * it is recycled as soon as the context is collected, and {@see SocketOpener}
      * connects with a clone of a context without peer name, so nothing keeps
      * the original alive while its idle socket is. The next context to take
-     * over the hash would then be served the old socket (B07).
+     * over the hash would then be served the old socket.
      *
      * The counter only grows. Past PHP_INT_MAX the increment throws a
      * TypeError instead of wrapping, so an identity is never issued twice.

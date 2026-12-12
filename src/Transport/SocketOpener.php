@@ -34,14 +34,16 @@ use Ndrstmr\Icap\IcapUri;
 use Revolt\EventLoop;
 
 /**
- * Opens the connection to an ICAP server in the two phases it has, each with a limit of its own (M10): the TCP
+ * Opens the connection to an ICAP server in the two phases it has, each with a limit of its own: the TCP
  * connection within `socketTimeout`, and, with a TLS context, the handshake within `tlsHandshakeTimeout`. The
  * handshake is a phase of its own because it can hang on a server that accepts the connection and says nothing, and
  * `Socket\connectTls()` has no limit for it but the cancellation of the whole call.
  *
- * Otherwise it does what `connectTls()` does: the peer name of the TLS context is the host when it has none. The
- * cancellation it is given ends both phases and stays an `Amp\CancelledException`; only the limit of the handshake is
- * an {@see IcapTimeoutException}. A connection that cannot be made, a failed handshake or a stream that breaks while
+ * A TLS context without a peer name gets the host as its peer name, an IPv6 literal without its brackets: certificates
+ * name the bare address, and `connectTls()`, which keeps the brackets, refuses a valid one.
+ *
+ * The cancellation it is given ends both phases and stays an `Amp\CancelledException`; only the limit of the handshake
+ * is an {@see IcapTimeoutException}. A connection that cannot be made, a failed handshake or a stream that breaks while
  * it is set up is an {@see IcapConnectionException} with the amphp exception as its cause. One place for the three
  * ways to open a connection (transport, pool, null pool).
  *
@@ -74,8 +76,7 @@ final class SocketOpener
         }
 
         if ($tls->getPeerName() === '') {
-            $host = parse_url($url, PHP_URL_HOST);
-            $tls = $tls->withPeerName(is_string($host) ? $host : '');
+            $tls = $tls->withPeerName(trim($config->host, '[]'));
         }
 
         $socket = Socket\connect($url, $context->withTlsContext($tls), $cancellation);

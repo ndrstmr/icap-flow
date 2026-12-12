@@ -291,8 +291,7 @@ it('does not take a 204 or 100 that carries a message for an answer', function (
 /**
  * Finding H — CRLF / header-injection validation on $service.
  *
- * RFC 3507 §7.3 + general HTTP header-injection hygiene: the service
- * path is embedded into the request URI and the Host-derived headers.
+ * The service path is embedded into the URI of the request line.
  * CR/LF/NUL/space anywhere in $service MUST be rejected before any
  * bytes are emitted onto the socket.
  */

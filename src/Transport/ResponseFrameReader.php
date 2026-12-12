@@ -28,14 +28,14 @@ use Ndrstmr\Icap\ResponseDecoder;
 /**
  * Frames ICAP responses off a stream of byte chunks.
  *
- * RFC 3507 §5.5 lets servers keep the TCP connection open for the
- * next request, which means transports cannot rely on socket-EOF to
- * delimit the response. A response ends where its own layout says (the
- * `Encapsulated` header, the header sections it gives lengths for, the
- * chunked body with its last chunk and trailer), and nowhere else: bytes in
- * a chunk are data, whatever they look like. {@see ResponseDecoder} holds the
- * rules, and the parser reads a complete response with the same ones, so both
- * accept or refuse the same bytes.
+ * A connection may serve several requests in turn (RFC 3507 §4.1), so
+ * transports cannot rely on socket-EOF to delimit the response. A response
+ * ends where its own layout says (the `Encapsulated` header, the header
+ * sections it gives lengths for, the chunked body with its last chunk and
+ * trailer), and nowhere else: bytes in a chunk are data, whatever they look
+ * like. {@see ResponseDecoder} holds the rules, and the parser reads a
+ * complete response with the same ones, so both accept or refuse the same
+ * bytes.
  *
  * The reader stops at the end of a message and asks the producer for nothing
  * more. Bytes it has already taken past that end belong to no request: a

@@ -71,8 +71,7 @@ it('classifies a 4xx or 5xx preview answer as the answer to any other request is
     }
 });
 
-// v2.1.1-B: RFC 3507 §4.3.3 / §6 — server may respond 200/206 in preview
-// if it detects malware in the first chunk without reading the full body.
+// A server may answer a preview with a final response before it has the whole body (RFC 3507 §4.5).
 
 it('returns abort infected when 200 preview response carries a virus header', function () {
     $strategy = new DefaultPreviewStrategy(['X-Virus-Name']);

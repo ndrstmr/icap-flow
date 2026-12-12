@@ -24,7 +24,7 @@ use Ndrstmr\Icap\Exception\IcapClientException;
 use Ndrstmr\Icap\Exception\IcapServerException;
 
 /**
- * What an ICAP status says about a failure, in one place (N03): the scan path ({@see IcapClient}) and the preview
+ * What an ICAP status says about a failure, in one place: the scan path ({@see IcapClient}) and the preview
  * strategy ({@see DefaultPreviewStrategy}) classify 4xx and 5xx alike, so a 503 is an {@see IcapServerException}
  * whether it answers a preview, a continuation or a plain request.
  *
