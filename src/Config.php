@@ -228,8 +228,9 @@ final readonly class Config
 
     /**
      * Return a new instance with the supplied TLS context. Pass an
-     * amphp/socket {@see ClientTlsContext}; the async transport will
-     * upgrade the connection via `Socket\connectTls()`.
+     * amphp/socket {@see ClientTlsContext}; the async transport then
+     * connects over TLS. A context without a peer name has the certificate
+     * checked against the host.
      */
     public function withTlsContext(?ClientTlsContext $tlsContext): self
     {

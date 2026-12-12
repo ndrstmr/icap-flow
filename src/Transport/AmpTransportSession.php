@@ -46,7 +46,7 @@ use Revolt\EventLoop;
  * Every {@see write()} call gets a window of `streamTimeout` seconds of its own,
  * shared by everything that call does — not one window per chunk, and no timer
  * that spans the session. A {@see readResponse()} call has two, one after the
- * other (M10): `responseStartTimeout` for the server to begin its answer (the
+ * other: `responseStartTimeout` for the server to begin its answer (the
  * time a scan needs), then `streamTimeout` from the first byte for the answer
  * to arrive in full, a maximum that no byte starts again. A call also ends with
  * the caller's cancellation, which in an operation of the client is also the end
@@ -146,7 +146,7 @@ final class AmpTransportSession implements DiscardingTransportSession
     }
 
     /**
-     * One response, in the two windows of the read (M10), however the reader is to take it.
+     * One response, in the two windows of the read, however the reader is to take it.
      *
      * @template T
      *
@@ -315,7 +315,7 @@ final class AmpTransportSession implements DiscardingTransportSession
         $this->disposed = true;
 
         // An operation that was cancelled, or has run out of time, hands nothing to the pool, whatever the exchange
-        // looked like while it lasted (M10).
+        // looked like while it lasted.
         if ($this->pool !== null && !($this->userCancellation?->isRequested() ?? false)) {
             $this->pool->release($this->config, $this->socket);
             return;

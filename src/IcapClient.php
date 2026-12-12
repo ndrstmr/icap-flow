@@ -166,7 +166,7 @@ final class IcapClient implements IcapClientInterface, DiscardingIcapClient
                 $response = null;
                 try {
                     $response = $this->executeRaw($request, $deadline, $discardBudget)->await();
-                    // An answer that comes in after the end of the operation is none (M10).
+                    // An answer that comes in after the end of the operation is none.
                     $deadline->checkpoint();
                     // The service had the whole message unless the request ended in the start of it.
                     $result = $this->interpretResponse($response, $this->config, complete: !$request->isPartialPreview());
@@ -187,7 +187,7 @@ final class IcapClient implements IcapClientInterface, DiscardingIcapClient
     }
 
     /**
-     * Runs one public operation in a fiber of its own, inside the budget that began with its call (M10). What leaves
+     * Runs one public operation in a fiber of its own, inside the budget that began with its call. What leaves
      * the operation is checked against the clock before it is returned: a result that came in late (a producer, a
      * transport or a cache that held the event loop) is a timeout, not a success. The deadline is closed in `finally`.
      *
@@ -602,8 +602,8 @@ final class IcapClient implements IcapClientInterface, DiscardingIcapClient
             // new ICAP head. The original RESPMOD envelope still wraps
             // the entire scan. Stream from the current position (past the
             // preview bytes) in CHUNK_SIZE blocks — never buffer the
-            // entire remainder in memory (v2.1.2 OOM fix). The rest has the
-            // length the envelope announced, or the exchange fails (M07).
+            // entire remainder in memory. The rest has the length the
+            // envelope announced, or the exchange fails.
             $session->write((new ChunkedBodyEncoder())->encodeRemainderFromStream(
                 $file,
                 $fileSize - strlen($previewBytes),
@@ -656,7 +656,7 @@ final class IcapClient implements IcapClientInterface, DiscardingIcapClient
 
         $decision = $this->previewStrategy->handlePreviewResponse($answer);
         // The strategy is foreign code. A verdict that came in after the end of the operation, or after the caller
-        // cancelled, is none: nothing is continued, and the socket is not given back (M10).
+        // cancelled, is none: nothing is continued, and the socket is not given back.
         $deadline->checkpoint();
 
         if (($answer->statusCode === 100) !== ($decision === PreviewDecision::CONTINUE_SENDING)) {
@@ -768,8 +768,8 @@ final class IcapClient implements IcapClientInterface, DiscardingIcapClient
     /**
      * Largest preview the client announces and reads: 1 MiB. A preview is
      * read into memory in one piece, so a size taken from the caller or from
-     * a cached OPTIONS response must never decide an allocation unchecked
-     * (B06). A limit of this client, not of RFC 3507.
+     * a cached OPTIONS response must never decide an allocation unchecked.
+     * A limit of this client, not of RFC 3507.
      */
     private const int MAX_PREVIEW_SIZE = 1_048_576;
 
@@ -886,10 +886,10 @@ final class IcapClient implements IcapClientInterface, DiscardingIcapClient
     }
 
     /**
-     * Build the ICAP URI for $service on the configured server. Finding H
-     * and N04: user-controlled service paths could otherwise sneak CR/LF
-     * into the request line or move the URI authority. The check runs
-     * before any wire byte has been written.
+     * Build the ICAP URI for $service on the configured server.
+     * User-controlled service paths could otherwise sneak CR/LF into the
+     * request line or move the URI authority. The check runs before any
+     * wire byte has been written.
      */
     private function buildServiceUri(string $service): string
     {
@@ -907,7 +907,7 @@ final class IcapClient implements IcapClientInterface, DiscardingIcapClient
     }
 
     /**
-     * The only context the client logs (M16): the method as one of the three
+     * The only context the client logs: the method as one of the three
      * ICAP methods, or `other`, and the configured port. A URI, a host, a
      * service or file path, header and body values and exception messages
      * carry what callers and servers put in them, which a log must not keep.
@@ -941,9 +941,9 @@ final class IcapClient implements IcapClientInterface, DiscardingIcapClient
     /**
      * Map an ICAP response to a {@see ScanResult} or raise a typed
      * exception. Status-code handling follows RFC 3507 §4.3.3 and the
-     * de-facto vendor conventions (§7 of the consolidated review).
+     * de-facto vendor conventions.
      *
-     * Security note (finding G): 100 Continue is NOT a finish state
+     * Security note: 100 Continue is NOT a finish state
      * and MUST NOT be mapped to a clean scan. Outside a preview the
      * 100 is a protocol error; inside a preview the caller handles it
      * via the {@see PreviewStrategyInterface} before this method sees
@@ -976,9 +976,7 @@ final class IcapClient implements IcapClientInterface, DiscardingIcapClient
             return new ScanResult(false, null, $response);
         }
 
-        // 200 OK or 206 Partial Content — some vendors return 206 when the
-        // encapsulated response was modified but not fully rewritten
-        // (RFC 3507 §4.3.3). Virus signalling is the same as 200.
+        // What is left is a 200 or a 206: a configured virus header on either is a finding.
         $virus = $this->extractVirusName($response, $config);
         if ($virus !== null) {
             return new ScanResult(true, $virus, $response);
@@ -1042,11 +1040,10 @@ final class IcapClient implements IcapClientInterface, DiscardingIcapClient
     }
 
     /**
-     * Reject header names or values that would break the wire format
-     * (Finding H, B04): names must be tokens, values strings without
-     * control characters. The formatter applies the same check; running
-     * it here as well makes the scan helpers fail before they open the
-     * file or start a request.
+     * Reject header names or values that would break the wire format:
+     * names must be tokens, values strings without control characters.
+     * The formatter applies the same check; running it here as well makes
+     * the scan helpers fail before they open the file or start a request.
      *
      * @param array<string, string|string[]> $headers
      */

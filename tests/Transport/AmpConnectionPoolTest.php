@@ -35,6 +35,7 @@ use Ndrstmr\Icap\Exception\IcapConnectionException;
 use Ndrstmr\Icap\Exception\IcapTimeoutException;
 use Ndrstmr\Icap\Tests\AsyncTestCase;
 use Ndrstmr\Icap\Transport\AmpConnectionPool;
+use PHPUnit\Framework\Assert;
 use Revolt\EventLoop;
 
 use function Amp\async;
@@ -1823,7 +1824,7 @@ CONF);
  */
 
 /**
- * A CA, a server certificate for 127.0.0.1 and two client certificates (CN client-a, CN client-b), written to a
+ * A CA, a server certificate for 127.0.0.1 and ::1, and two client certificates (CN client-a, CN client-b), written to a
  * temporary directory.
  *
  * @return array{dir: string, ca: string, serverCert: string, serverKey: string, clients: array<string, array{cert: string, key: string}>}
@@ -1845,7 +1846,7 @@ CN=unused
 basicConstraints=critical,CA:TRUE
 keyUsage=critical,keyCertSign,cRLSign
 [server]
-subjectAltName=IP:127.0.0.1
+subjectAltName=IP:127.0.0.1,IP:::1
 basicConstraints=CA:FALSE
 keyUsage=critical,digitalSignature,keyEncipherment
 extendedKeyUsage=serverAuth
@@ -2008,6 +2009,72 @@ it('shares no socket between client certificates and keeps none across a rotatio
                 // nothing left to clean up
             }
         }
+        foreach (glob($fixture['dir'] . '/*') ?: [] as $file) {
+            @unlink($file);
+        }
+        @rmdir($fixture['dir']);
+    }
+});
+
+/**
+ * A certificate names an IPv6 address without the brackets that a URI needs.
+ */
+it('checks the certificate of an IPv6 literal host against the address without brackets', function () {
+    $fixture = poolMtlsFixture();
+    $server = null;
+    $serving = null;
+    $pool = null;
+    $sockets = [];
+
+    try {
+        try {
+            $server = Socket\listen('[::1]:0', (new BindContext())->withTlsContext(
+                (new ServerTlsContext())->withDefaultCertificate(new Certificate($fixture['serverCert'], $fixture['serverKey'])),
+            ));
+        } catch (Socket\SocketException) {
+            Assert::markTestSkipped('IPv6 loopback is not available.');
+        }
+        $address = $server->getAddress();
+        \assert($address instanceof Socket\InternetAddress);
+        $port = $address->getPort();
+
+        $serving = async(static function () use ($server, &$sockets): void {
+            while (($client = $server->accept()) !== null) {
+                $sockets[] = $client;
+                try {
+                    $client->setupTls(new TimeoutCancellation(5));
+                } catch (Throwable) {
+                    $client->close();
+                }
+            }
+        });
+
+        $pool = new AmpConnectionPool();
+        $connect = static fn (string $host, string $peerName): SocketInterface => $pool->acquire(
+            new Config($host, $port, tlsContext: (new ClientTlsContext($peerName))->withCaFile($fixture['ca'])),
+            new TimeoutCancellation(5),
+        );
+
+        foreach (['::1', '[::1]'] as $host) {
+            $sockets[] = $socket = $connect($host, '');
+            expect($socket->getTlsState())->toBe(Socket\TlsState::Enabled, $host);
+        }
+
+        // A peer name in the context takes precedence over the host, and the certificate has to match it.
+        $failure = null;
+        try {
+            $sockets[] = $connect('::1', '::2');
+        } catch (IcapConnectionException $e) {
+            $failure = $e->getPrevious();
+        }
+        expect($failure)->toBeInstanceOf(Socket\TlsException::class);
+    } finally {
+        foreach ($sockets as $socket) {
+            $socket->close();
+        }
+        $server?->close();
+        $pool?->close();
+        $serving?->await();
         foreach (glob($fixture['dir'] . '/*') ?: [] as $file) {
             @unlink($file);
         }

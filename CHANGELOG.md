@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- TLS to an IPv6 literal host: without a peer name in the `ClientTlsContext`, the certificate is checked against the address without brackets. Before, the brackets were part of the expected name, and a valid certificate was refused.
+
 ## [4.2.0]
 
 ### Added

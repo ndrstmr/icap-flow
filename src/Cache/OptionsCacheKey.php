@@ -23,7 +23,7 @@ namespace Ndrstmr\Icap\Cache;
 use Amp\Socket\ClientTlsContext;
 
 /**
- * The keys of the OPTIONS cache (M12).
+ * The keys of the OPTIONS cache.
  *
  * PSR-6 and PSR-16 guarantee a key only if it consists of A-Z, a-z, 0-9, "_"
  * and "." and has at most 64 characters, and they reserve {}()/\@: for

@@ -50,7 +50,7 @@ use function Amp\async;
  * loop terminates as soon as the message is complete — no dependency
  * on the server closing the socket.
  *
- * **Connection pooling (v2.1+).** When constructed with a
+ * **Connection pooling.** When constructed with a
  * {@see ConnectionPoolInterface}, the transport calls `acquire()`
  * instead of opening a fresh TCP/TLS connection. A socket goes back
  * with `release()` only when the caller of a {@see openSession()}
@@ -58,13 +58,13 @@ use function Amp\async;
  * it. {@see request()} returns the raw response string, before any
  * status or verdict has been checked, so it always closes the socket.
  * Without a pool the transport opens a fresh socket per request and
- * closes it after — identical to the v2.0 behaviour. A pool that limits
- * its connections ({@see AmpConnectionPool}) limits the sessions and
- * requests of this transport too: a session is a connection, and its room
- * is back when the socket is closed or released. Without a pool the
- * application limits its own concurrency.
+ * closes it after. A pool that limits its connections
+ * ({@see AmpConnectionPool}) limits the sessions and requests of this
+ * transport too: a session is a connection, and its room is back when the
+ * socket is closed or released. Without a pool the application limits its
+ * own concurrency.
  *
- * **Sessions (v2.1+).** Implements {@see SessionAwareTransport} so
+ * **Sessions.** Implements {@see SessionAwareTransport} so
  * callers that need to send + receive multiple times on the same
  * connection (the RFC 3507 §4.5 preview and its continuation) can call
  * {@see openSession()}. A connection carries one outstanding request at

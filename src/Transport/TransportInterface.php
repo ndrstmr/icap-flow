@@ -34,7 +34,7 @@ use Ndrstmr\Icap\Config;
  * request in flight (combined with the transport's own timeouts derived
  * from Config). Implementations MUST honour the cancellation by aborting
  * the read and write loops with `Amp\CancelledException`. The client hands
- * its transport the end of the operation (M10) as this cancellation: it
+ * its transport the end of the operation as this cancellation: it
  * ends with the caller's cancellation and with the end of the operation
  * alike. A timeout of the transport's own is not a cancellation: it
  * surfaces as {@see \Ndrstmr\Icap\Exception\IcapTimeoutException}.

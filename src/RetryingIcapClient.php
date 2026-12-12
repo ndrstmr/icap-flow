@@ -35,12 +35,13 @@ use function Amp\delay;
 /**
  * Retry decorator around any {@see IcapClientInterface}.
  *
- * **What is repeated (N03).** Only {@see options()}, and only after an
- * {@see IcapServerException} (ICAP 5xx), which is transient by RFC 3507
- * §4.3.3: OPTIONS has no body and changes nothing, so a second one is safe.
- * {@see request()}, {@see scanFile()}, {@see scanFileWithPreview()} and their discarding
- * variants get one attempt. A 5xx, or a write that failed, does not prove that the server did
- * not process any of the bytes it was sent, and nothing here can send an upload
+ * **What is repeated.** Only {@see options()}, and only after an
+ * {@see IcapServerException} (ICAP 5xx), which can be temporary, such as a 503
+ * (service overloaded, RFC 3507 §4.3.3). OPTIONS has no body and changes
+ * nothing, so a second one is safe. {@see request()}, {@see scanFile()},
+ * {@see scanFileWithPreview()} and their discarding variants get one attempt. A
+ * 5xx, or a write that failed, does not prove that the server did not process
+ * any of the bytes it was sent, and nothing here can send an upload
  * again (a stream that was read cannot be read again, and a file may have
  * changed); an application that knows its scans are repeatable repeats them
  * itself. Client errors (4xx), parse failures, connection errors and timeouts
@@ -55,7 +56,7 @@ use function Amp\delay;
  * caller's cancellation and with the end of the operation, and even a pause of
  * 0 seconds hands the event loop over once.
  *
- * **One budget (M10).** `operationTimeout` (60 seconds by default) is the whole
+ * **One budget.** `operationTimeout` (60 seconds by default) is the whole
  * of a call, attempts and pauses together, on a monotonic clock. It begins when
  * the method is called, is not restarted by an attempt, and is handed to the
  * inner client as its cancellation: an inner {@see IcapClient} ends with it (one

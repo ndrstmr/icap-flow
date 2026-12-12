@@ -64,7 +64,7 @@ interface TransportSession
      * and ends the session: a connection carries one outstanding request at a
      * time (RFC 3507 §4.1), so those bytes answer nothing. Bytes that arrive
      * later are not waited for. Cancellation and failure behave as for
-     * {@see write()}; the windows are two, one after the other (M10): the
+     * {@see write()}; the windows are two, one after the other: the
      * server's time to begin its answer once the request is sent
      * (`Config::getResponseStartTimeout()`), then, from the first byte, a
      * maximum for the answer to arrive in full (`Config::getStreamTimeout()`)

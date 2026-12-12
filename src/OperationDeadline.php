@@ -28,7 +28,7 @@ use Ndrstmr\Icap\Exception\IcapTimeoutException;
 use Revolt\EventLoop;
 
 /**
- * The end of one operation (M10): a point on the monotonic clock, fixed when a public method is called, that every
+ * The end of one operation: a point on the monotonic clock, fixed when a public method is called, that every
  * phase, attempt and pause stays inside. It travels as the {@see Cancellation} of the call, so that code that knows
  * nothing about it (a connector, a producer, another client) ends with the caller's cancellation and with the end of
  * the operation alike, and code that does can ask how much time is left.

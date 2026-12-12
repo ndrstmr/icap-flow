@@ -26,7 +26,7 @@ use Ndrstmr\Icap\Transport\ResponseFrameReader;
 /**
  * The transport must learn when an ICAP response ends WITHOUT relying
  * on the server closing the connection. Servers are allowed (and
- * default) to hold the connection open for keep-alive (RFC 3507 §5.5).
+ * default) to hold the connection open for keep-alive (RFC 3507 §4.1).
  *
  * The framing is unambiguous from the response itself:
  *   1. ICAP head ends at the first `\r\n\r\n`.
